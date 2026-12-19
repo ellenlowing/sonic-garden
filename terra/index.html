@@ -1,15 +1,35 @@
 <!DOCTYPE html>
 <html lang="en-us">
-  <head><script id="https-only">if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script><script id="ios-appclip">(function(){
+  <head><script id="https-only">if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script><script id="xr-page">(function(){
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  if(!ios)return;
   var PHONE_HEIGHT=1.4;
+  function rays(s){
+    var last='',next=1;
+    function frame(t,f){
+      if(!s.__sgEnded)s.requestAnimationFrame(frame);
+      var ref=s.refSpace,u=window.unityInstance;if(!ref||!u)return;
+      var out=[];
+      for(var i=0;i<s.inputSources.length;i++){var src=s.inputSources[i];
+        if(src.targetRayMode!=='screen')continue;
+        var p=f.getPose(src.targetRaySpace,ref);if(!p)continue;
+        if(!src.__sgId)src.__sgId=next++;
+        var o=p.transform.position,q=p.transform.orientation;
+        // (0,0,-1) rotated by q
+        var dx=-(2*(q.x*q.z+q.w*q.y)),dy=-(2*(q.y*q.z-q.w*q.x)),dz=-(1-2*(q.x*q.x+q.y*q.y));
+        out.push([src.__sgId,o.x,o.y,-o.z,dx,dy,-dz].map(function(v){return +(+v).toFixed(4);}).join(','));}
+      var msg=out.join(';');
+      if(msg||last){try{u.SendMessage('WebScreenRays','OnRays',msg);}catch(e){}}
+      last=msg;
+    }
+    s.addEventListener('end',function(){s.__sgEnded=1;});
+    s.requestAnimationFrame(frame);
+  }
   function shim(){
     var xr=navigator.xr;if(!xr||xr.__sg)return;xr.__sg=1;
     var req=xr.requestSession.bind(xr);
     xr.requestSession=function(mode,opts){
       opts=Object.assign({},opts||{});
-      var r=(opts.requiredFeatures||[]).slice(),floor=r.indexOf('local-floor')>=0;
+      var r=(opts.requiredFeatures||[]).slice(),floor=ios&&mode==='immersive-ar'&&r.indexOf('local-floor')>=0;
       if(floor)opts.requiredFeatures=r.map(function(f){return f==='local-floor'?'local':f;});
       return req(mode,opts).then(function(s){
         if(floor){var rrs=s.requestReferenceSpace.bind(s);
@@ -17,14 +37,15 @@
             if(t!=='local-floor')return rrs(t);
             return rrs('local-floor').catch(function(){return rrs('local').then(function(sp){
               return sp.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-PHONE_HEIGHT,z:0}));});});};}
+        if(mode==='immersive-ar')rays(s);
         return s;
-      },function(e){alert('AR could not start: '+(e&&(e.message||e.name)||e));throw e;});
+      },function(e){if(ios)alert('AR could not start: '+(e&&(e.message||e.name)||e));throw e;});
     };
   }
   shim();
   function hook(){
     shim();
-    var b=document.getElementById('enterar');if(!b||navigator.xr)return;
+    var b=document.getElementById('enterar');if(!ios||!b||navigator.xr)return;
     var c=b.cloneNode(true);c.disabled=false;c.title='Open in AR (Needle Go App Clip)';b.replaceWith(c);
     c.addEventListener('click',function(){
       shim();
