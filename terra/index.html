@@ -21,7 +21,13 @@
       if(msg||last){try{u.SendMessage('WebScreenRays','OnRays',msg);}catch(e){}}
       last=msg;
     }
-    s.addEventListener('end',function(){s.__sgEnded=1;});
+    // In AR the page still gets the raw touches under the WebXR ones. Cancel their default actions
+    // (highlight, focus, click, zoom) so a tap can't flash the page; listeners still get them.
+    function quiet(e){if(e.cancelable)e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
+    var evs=['touchstart','touchmove','touchend','mousedown','dblclick','contextmenu'];
+    evs.forEach(function(n){document.addEventListener(n,quiet,{capture:true,passive:false});});
+    s.addEventListener('end',function(){s.__sgEnded=1;
+      evs.forEach(function(n){document.removeEventListener(n,quiet,{capture:true});});});
     s.requestAnimationFrame(frame);
   }
   function shim(){
@@ -52,7 +58,7 @@
       if(navigator.xr&&window.unityInstance){window.unityInstance.Module.WebXR.toggleAR();return;}
       location.href='https://appclip.needle.tools/ar?url='+encodeURIComponent(location.href.split('#')[0]);});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
-})();</script><style id="touch-css">*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}canvas{touch-action:none}</style>
+})();</script><style id="touch-css">*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}canvas{touch-action:none;outline:none}*:focus{outline:none}</style>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -82,12 +88,12 @@
     </div>
     <script>
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/terra.loader.js";
+      var loaderUrl = buildUrl + "/terra.loader.js?v=20261219135917";
       var config = {
-        dataUrl: buildUrl + "/terra.data.unityweb",
-        frameworkUrl: buildUrl + "/terra.framework.js.unityweb",
-        codeUrl: buildUrl + "/terra.wasm.unityweb",
-        symbolsUrl: buildUrl + "/terra.symbols.json.unityweb",
+        dataUrl: buildUrl + "/terra.data.unityweb?v=20261219135917",
+        frameworkUrl: buildUrl + "/terra.framework.js.unityweb?v=20261219135917",
+        codeUrl: buildUrl + "/terra.wasm.unityweb?v=20261219135917",
+        symbolsUrl: buildUrl + "/terra.symbols.json.unityweb?v=20261219135917",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Sonic Garden",
         productName: "Sonic Garden – Terra",
