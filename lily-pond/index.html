@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en-us">
-  <head><script id="https-only">if(location.protocol==="http:"&&!/^(localhost|127.0.0.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
+  <head><script id="https-only">if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script><script id="ios-appclip">(function(){
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(!ios||navigator.xr)return;
+  function hook(){var b=document.getElementById('enterar');if(!b)return;
+    var c=b.cloneNode(true);c.disabled=false;c.title='Open in AR (Needle Go App Clip)';b.replaceWith(c);
+    c.addEventListener('click',function(){
+      location.href='https://appclip.needle.tools/ar?url='+encodeURIComponent(location.href.split('#')[0]);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
