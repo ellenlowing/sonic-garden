@@ -2,10 +2,33 @@
 <html lang="en-us">
   <head><script id="https-only">if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script><script id="ios-appclip">(function(){
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  if(!ios||navigator.xr)return;
-  function hook(){var b=document.getElementById('enterar');if(!b)return;
+  if(!ios)return;
+  var PHONE_HEIGHT=1.4;
+  function shim(){
+    var xr=navigator.xr;if(!xr||xr.__sg)return;xr.__sg=1;
+    var req=xr.requestSession.bind(xr);
+    xr.requestSession=function(mode,opts){
+      opts=Object.assign({},opts||{});
+      var r=(opts.requiredFeatures||[]).slice(),floor=r.indexOf('local-floor')>=0;
+      if(floor)opts.requiredFeatures=r.map(function(f){return f==='local-floor'?'local':f;});
+      return req(mode,opts).then(function(s){
+        if(floor){var rrs=s.requestReferenceSpace.bind(s);
+          s.requestReferenceSpace=function(t){
+            if(t!=='local-floor')return rrs(t);
+            return rrs('local-floor').catch(function(){return rrs('local').then(function(sp){
+              return sp.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-PHONE_HEIGHT,z:0}));});});};}
+        return s;
+      },function(e){alert('AR could not start: '+(e&&(e.message||e.name)||e));throw e;});
+    };
+  }
+  shim();
+  function hook(){
+    shim();
+    var b=document.getElementById('enterar');if(!b||navigator.xr)return;
     var c=b.cloneNode(true);c.disabled=false;c.title='Open in AR (Needle Go App Clip)';b.replaceWith(c);
     c.addEventListener('click',function(){
+      shim();
+      if(navigator.xr&&window.unityInstance){window.unityInstance.Module.WebXR.toggleAR();return;}
       location.href='https://appclip.needle.tools/ar?url='+encodeURIComponent(location.href.split('#')[0]);});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 })();</script>
